@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UCL | MAN OF THE MATCH ELITE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ucl-blue: #000046;
+            --ucl-dark: #000028;
+            --ucl-gold: #c8a45d;
+            --neon-cyan: #00f2ff;
+            --ucl-gradient: linear-gradient(135deg, #000046 0%, #000028 100%);
+        }
+        body {
+            background: var(--ucl-dark);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            background-image: url('https://www.transparenttextures.com/patterns/stardust.png'), radial-gradient(circle at 50% -20%, #002d72 0%, #000028 80%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-ucl { font-family: 'Orbitron', sans-serif; }
+        .glass-ucl { background: rgba(0, 0, 70, 0.4); backdrop-filter: blur(20px); border: 1px solid rgba(200, 164, 93, 0.2); }
+        .neon-glow { box-shadow: 0 0 20px rgba(0, 242, 255, 0.2); border-color: var(--neon-cyan); }
+        .ucl-card { transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; overflow: hidden; }
+        .ucl-card:hover { transform: translateY(-5px); border-color: var(--ucl-gold); }
+        .ucl-card::before { content: ""; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(200,164,93,0.1) 0%, transparent 70%); opacity: 0; transition: 0.5s; }
+        .ucl-card:hover::before { opacity: 1; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: var(--ucl-gold); border-radius: 10px; }
+        .star-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; }
+        .btn-gold { background: linear-gradient(90deg, #c8a45d, #e6d2a3); color: #000; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-gold:hover { filter: brightness(1.1); box-shadow: 0 0 20px rgba(200, 164, 93, 0.4); }
+    </style>
+</head>
+<body>
+
+    <div class="star-bg" id="stars"></div>
+
+    <header class="sticky top-0 z-[100] border-b border-gold/20 bg-black/50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 h-20 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <img src="https://png.klev.club/uploads/posts/2024-04/png-klev-club-w1mk-p-liga-chempionov-png-29.png" class="h-12 w-12 object-contain" alt="UCL">
+                <div class="h-8 w-[1px] bg-white/20"></div>
+                <h1 class="font-ucl text-lg md:text-2xl font-black tracking-widest bg-clip-text text-transparent bg-gradient-to-r from-white via-gold to-white">MOTM<span class="text-xs ml-1 font-sans font-light tracking-normal text-white">OFFICIAL</span></h1>
+            </div>
+            
+            <div id="nav-actions" class="flex items-center gap-3">
+                </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <div class="mb-12">
+            <div id="dynamic-ad" class="w-full h-32 md:h-40 rounded-3xl glass-ucl overflow-hidden flex items-center justify-center relative group border-dashed border-2 border-white/10">
+                <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+                <p class="text-white/20 font-ucl text-[10px] tracking-[1em]">OFFICIAL PARTNER SPACE</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+            
+            <div class="lg:col-span-8 space-y-8">
+                <div class="flex flex-col gap-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="font-ucl text-sm text-[#c8a45d] tracking-widest uppercase">Select Match</h2>
+                        <div id="live-indicator" class="flex items-center gap-2 px-3 py-1 bg-red-600/20 rounded-full border border-red-600/50">
+                            <span class="w-2 h-2 bg-red-600 rounded-full animate-pulse"></span>
+                            <span class="text-[10px] font-bold uppercase tracking-tighter">Live Updates</span>
+                        </div>
+                    </div>
+                    <div id="match-scroller" class="flex gap-4 overflow-x-auto pb-4 no-scrollbar scroll-smooth">
+                        </div>
+                </div>
+
+                <div id="active-match-content" class="animate__animated animate__fadeIn">
+                    <div id="match-hero" class="mb-10 p-8 rounded-[3rem] bg-gradient-to-br from-[#000046] to-transparent border border-white/10 shadow-2xl relative overflow-hidden">
+                        </div>
+
+                    <div id="players-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-8">
+                <div class="glass-ucl rounded-[2.5rem] p-6 border-white/5">
+                    <h3 class="font-ucl text-[10px] text-gray-400 mb-6 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-gold" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"></path></svg>
+                        MATCH ANALYTICS
+                    </h3>
+                    <div id="stats-panel" class="space-y-4">
+                        </div>
+                </div>
+
+                <div class="glass-ucl rounded-[2.5rem] p-6 h-[600px] flex flex-col border-gold/10 relative">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-ucl text-[10px] text-cyan-400">UCL FAN HUB</h3>
+                        <span id="msg-count" class="text-[9px] bg-white/5 px-2 py-1 rounded text-gray-400">0 messages</span>
+                    </div>
+                    <div id="chat-messages" class="flex-1 overflow-y-auto space-y-4 pr-2 custom-scroll mb-4 text-sm">
+                        </div>
+                    <div id="chat-footer">
+                        </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <button id="admin-gate" onclick="openAdmin()" class="fixed bottom-8 right-8 w-16 h-16 btn-gold rounded-full shadow-2xl z-50 hidden items-center justify-center transform hover:rotate-90 transition-transform duration-500">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+    </button>
+
+    <div id="modal-wrapper" class="fixed inset-0 bg-black/95 hidden z-[1000] p-4 flex items-center justify-center">
+        <div id="modal-box" class="glass-ucl w-full max-w-2xl p-8 rounded-[3rem] relative animate__animated animate__zoomIn max-h-[90vh] overflow-y-auto custom-scroll">
+            <button onclick="closeModal()" class="absolute top-8 right-8 text-white/50 hover:text-white text-3xl">&times;</button>
+            <div id="modal-target"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, addDoc, setDoc, deleteDoc, query, orderBy, serverTimestamp, getDoc, runTransaction, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+        // Your Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyD60kF5-wmxj8KzrzjNa8EQBR8RWAYSm8w",
+            authDomain: "motm-68a76.firebaseapp.com",
+            projectId: "motm-68a76",
+            storageBucket: "motm-68a76.firebasestorage.app",
+            messagingSenderId: "970615086551",
+            appId: "1:970615086551:web:60a5ec22850e8f7323ff92"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const ADMIN_EMAIL = "akhmedovumrbek008@gmail.com";
+
+        // Application State
+        let state = {
+            user: null,
+            matches: [],
+            activeId: null,
+            hasVoted: false
+        };
+
+        // Initialize Star Background
+        const starsContainer = document.getElementById('stars');
+        for(let i=0; i<150; i++) {
+            const star = document.createElement('div');
+            star.className = 'absolute bg-white rounded-full';
+            star.style.width = Math.random() * 2 + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.opacity = Math.random();
+            star.style.animation = `pulse ${2 + Math.random()*3}s infinite`;
+            starsContainer.appendChild(star);
+        }
+
+        // --- AUTH SECTION ---
+        onAuthStateChanged(auth, u => {
+            state.user = u;
+            renderNav();
+            renderChatInput();
+            checkAdminGate();
+            if(state.activeId) checkVoteStatus();
+        });
+
+        const renderNav = () => {
+            const el = document.getElementById('nav-actions');
+            if(state.user) {
+                el.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <span class="text-[10px] text-gold font-ucl hidden md:block">ELITE MEMBER: ${state.user.email.split('@')[0].toUpperCase()}</span>
+                        <button onclick="window.fbLogout()" class="px-4 py-2 border border-white/10 rounded-xl text-[10px] font-black uppercase hover:bg-white/5 transition">Sign Out</button>
+                    </div>`;
+            } else {
+                el.innerHTML = `<button onclick="window.openLogin()" class="btn-gold px-6 py-2.5 rounded-xl text-xs">Access Hub</button>`;
+            }
+        };
+
+        const checkAdminGate = () => {
+            document.getElementById('admin-gate').style.display = (state.user?.email === ADMIN_EMAIL) ? 'flex' : 'none';
+        };
+
+        window.fbLogout = () => signOut(auth);
+
+        // --- MATCHES & VOTING ---
+        onSnapshot(query(collection(db, "matches"), orderBy("createdAt", "desc")), snap => {
+            state.matches = [];
+            const container = document.getElementById('match-scroller');
+            container.innerHTML = '';
+            
+            snap.forEach(d => {
+                const m = { id: d.id, ...d.data() };
+                state.matches.push(m);
+                const active = state.activeId === m.id;
+                container.innerHTML += `
+                    <button onclick="window.setMatch('${m.id}')" class="px-8 py-5 glass-ucl rounded-3xl whitespace-nowrap text-sm font-ucl font-bold tracking-tighter transition-all hover:border-gold/50 ${active ? 'neon-glow bg-white/10 text-gold' : 'text-white/60'}">
+                        ${m.title}
+                    </button>`;
+            });
+
+            if(!state.activeId && state.matches.length > 0) window.setMatch(state.matches[0].id);
+        });
+
+        window.setMatch = async (id) => {
+            state.activeId = id;
+            const match = state.matches.find(m => m.id === id);
+            
+            document.getElementById('match-hero').innerHTML = `
+                <div class="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="text-center md:text-left">
+                        <p class="text-gold text-[10px] font-ucl tracking-[0.4em] mb-2 uppercase">Official Match Voting</p>
+                        <h2 class="text-3xl md:text-5xl font-black font-ucl italic uppercase text-white">${match.title}</h2>
+                    </div>
+                    <div class="flex flex-col items-center glass-ucl p-6 rounded-2xl border-white/5">
+                        <span class="text-[10px] font-ucl text-gray-400 mb-1">LIVE DATA</span>
+                        <span class="text-2xl font-black font-ucl text-white tracking-widest" id="hero-total-votes">...</span>
+                        <span class="text-[10px] text-gray-500 uppercase mt-1 tracking-tighter">Total Voices</span>
+                    </div>
+                </div>`;
+            
+            checkVoteStatus();
+            syncMatchPlayers(id);
+        };
+
+        const checkVoteStatus = async () => {
+            if(!state.user || !state.activeId) return;
+            const voteRef = doc(db, "vote_registry", `${state.user.uid}_${state.activeId}`);
+            const d = await getDoc(voteRef);
+            state.hasVoted = d.exists();
+        };
+
+        const syncMatchPlayers = (matchId) => {
+            onSnapshot(collection(db, "matches", matchId, "players"), snap => {
+                const list = document.getElementById('players-list');
+                const stats = document.getElementById('stats-panel');
+                let players = [];
+                snap.forEach(d => players.push({id: d.id, ...d.data()}));
+                players.sort((a,b) => b.votes - a.votes);
+                
+                const total = players.reduce((a,b) => a + b.votes, 0);
+                document.getElementById('hero-total-votes').innerText = total;
+
+                list.innerHTML = players.map((p, i) => {
+                    const pct = total > 0 ? Math.round((p.votes/total)*100) : 0;
+                    return `
+                        <div class="ucl-card glass-ucl p-6 rounded-[2.5rem] flex items-center justify-between group">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <span class="font-ucl text-[10px] text-gray-600">POS. ${i+1}</span>
+                                    <h4 class="font-ucl font-black uppercase text-base group-hover:text-gold transition-colors">${p.name}</h4>
+                                </div>
+                                <div class="w-full h-[3px] bg-white/5 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-gold to-white shadow-[0_0_10px_#c8a45d]" style="width: ${pct}%; transition: width 1.5s ease;"></div>
+                                </div>
+                            </div>
+                            <div class="ml-8 flex flex-col items-end gap-2">
+                                <span class="font-ucl text-3xl font-black italic text-white">${pct}%</span>
+                                <button onclick="window.castUclVote('${p.id}', ${p.votes})" class="btn-gold h-12 w-12 rounded-2xl flex items-center justify-center transform active:scale-90 transition shadow-xl">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z"></path></svg>
+                                </button>
+                            </div>
+                        </div>`;
+                }).join('');
+
+                stats.innerHTML = `
+                    <div class="flex justify-between items-center bg-white/5 p-4 rounded-2xl">
+                        <span class="text-xs text-gray-500">Global Participation</span>
+                        <span class="font-ucl text-sm text-gold">${total}</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-white/5 p-4 rounded-2xl">
+                        <span class="text-xs text-gray-500">Active Nominees</span>
+                        <span class="font-ucl text-sm text-gold">${players.length}</span>
+                    </div>`;
+            });
+        };
+
+        window.castUclVote = async (pid, current) => {
+            if(!state.user) return window.openLogin();
+            if(state.hasVoted) return alert("Haqiqiy UCL muxlislari faqat bir marta ovoz beradilar!");
+
+            const matchId = state.activeId;
+            const pRef = doc(db, "matches", matchId, "players", pid);
+            const rRef = doc(db, "vote_registry", `${state.user.uid}_${matchId}`);
+
+            try {
+                await runTransaction(db, async (t) => {
+                    t.set(rRef, { uid: state.user.uid, time: serverTimestamp() });
+                    t.update(pRef, { votes: current + 1 });
+                });
+                state.hasVoted = true;
+                alert("Ovozingiz qabul qilindi! O'yinni kuzatishda davom eting.");
+            } catch (e) { alert("Xatolik: " + e.message); }
+        };
+
+        // --- ADMIN ELITE PANEL ---
+        window.openAdmin = async () => {
+            const overlay = document.getElementById('modal-wrapper');
+            const target = document.getElementById('modal-target');
+            overlay.classList.remove('hidden');
+
+            const mDocs = await getDocs(collection(db, "matches"));
+            const matchOptions = mDocs.docs.map(d => `<option value="${d.id}">${d.data().title}</option>`).join('');
+
+            target.innerHTML = `
+                <div class="space-y-10">
+                    <div class="flex items-center justify-between border-b border-white/5 pb-4">
+                        <h2 class="font-ucl text-2xl text-gold">Elite Control Panel</h2>
+                        <span class="text-[10px] bg-gold/10 text-gold px-3 py-1 rounded-full font-bold">MASTER ADMIN</span>
+                    </div>
+
+                    <section class="glass-ucl p-6 rounded-3xl border-white/10">
+                        <h3 class="text-xs font-ucl mb-4 tracking-widest text-white/50">1. New Match Launch</h3>
+                        <div class="flex gap-4">
+                            <input id="adm-m-name" type="text" placeholder="Arsenal vs Real Madrid" class="flex-1 bg-black/50 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-gold transition">
+                            <button onclick="window.admAddMatch()" class="btn-gold px-8 rounded-2xl">Create</button>
+                        </div>
+                    </section>
+
+                    <section class="glass-ucl p-6 rounded-3xl border-white/10">
+                        <h3 class="text-xs font-ucl mb-4 tracking-widest text-white/50">2. Player Roster & Delete</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                            <select id="adm-m-target" class="bg-black/50 border border-white/10 rounded-2xl px-4 py-4 outline-none focus:border-gold">
+                                <option value="">Select Match...</option>
+                                ${matchOptions}
+                            </select>
+                            <input id="adm-p-name" type="text" placeholder="Player Name" class="bg-black/50 border border-white/10 rounded-2xl px-6 py-4 outline-none focus:border-gold">
+                        </div>
+                        <button onclick="window.admAddPlayer()" class="w-full btn-gold py-4 rounded-2xl mb-4">Add To Squad</button>
+                        
+                        <div class="mt-8 border-t border-white/5 pt-6">
+                            <button onclick="window.showDeleteManagement()" class="text-red-500 font-bold text-[10px] uppercase tracking-widest underline">Manage Deletions (Matches & Players)</button>
+                        </div>
+                    </section>
+
+                    <section class="glass-ucl p-6 rounded-3xl border-white/10">
+                        <h3 class="text-xs font-ucl mb-4 tracking-widest text-white/50">3. Partner Banner Control</h3>
+                        <div class="space-y-4">
+                            <input id="adm-ad-img" type="text" placeholder="Image URL (Banner)" class="w-full bg-black/50 border border-white/10 rounded-2xl px-6 py-4 text-xs">
+                            <input id="adm-ad-link" type="text" placeholder="Redirect URL (Link)" class="w-full bg-black/50 border border-white/10 rounded-2xl px-6 py-4 text-xs">
+                            <button onclick="window.admUpdateAd()" class="w-full btn-gold py-4 rounded-2xl">Publish Ad</button>
+                        </div>
+                    </section>
+                </div>`;
+        };
+
+        window.admAddMatch = async () => {
+            const title = document.getElementById('adm-m-name').value;
+            if(!title) return;
+            await addDoc(collection(db, "matches"), { title, createdAt: serverTimestamp() });
+            window.openAdmin(); // Refresh
+        };
+
+        window.admAddPlayer = async () => {
+            const mid = document.getElementById('adm-m-target').value;
+            const name = document.getElementById('adm-p-name').value;
+            if(!mid || !name) return alert("Select match and name!");
+            await addDoc(collection(db, "matches", mid, "players"), { name, votes: 0 });
+            alert("Added!");
+        };
+
+        window.admUpdateAd = async () => {
+            const img = document.getElementById('adm-ad-img').value;
+            const link = document.getElementById('adm-ad-link').value;
+            await setDoc(doc(db, "settings", "ads"), { img, link });
+            alert("Partner updated!");
+        };
+
+        // --- DELETE SYSTEM ---
+        window.showDeleteManagement = async () => {
+            const target = document.getElementById('modal-target');
+            const mDocs = await getDocs(collection(db, "matches"));
+            
+            target.innerHTML = `
+                <h3 class="font-ucl text-red-500 mb-8">DANGER ZONE: DELETE TOOLS</h3>
+                <div class="space-y-6">
+                    ${mDocs.docs.map(m => `
+                        <div class="glass-ucl p-4 rounded-2xl border-red-900/20">
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="font-bold text-sm">${m.data().title}</span>
+                                <button onclick="window.deleteMatch('${m.id}')" class="text-[10px] bg-red-600 px-3 py-1 rounded text-white font-bold">DELETE MATCH</button>
+                            </div>
+                            <div id="players-of-${m.id}" class="pl-4 border-l border-white/5 space-y-2">
+                                <button onclick="window.loadPlayersForDelete('${m.id}')" class="text-[10px] text-gray-500 underline">Load Players to Delete</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <button onclick="window.openAdmin()" class="mt-8 text-gold text-xs underline">← Back to Main Admin</button>
+            `;
+        };
+
+        window.loadPlayersForDelete = async (mid) => {
+            const pDocs = await getDocs(collection(db, "matches", mid, "players"));
+            const container = document.getElementById(`players-of-${mid}`);
+            container.innerHTML = pDocs.docs.map(p => `
+                <div class="flex justify-between items-center bg-black/30 p-2 rounded-lg">
+                    <span class="text-xs">${p.data().name}</span>
+                    <button onclick="window.deletePlayer('${mid}', '${p.id}')" class="text-[10px] text-red-400">Remove</button>
+                </div>
+            `).join('') || '<span class="text-xs text-gray-600">No players found</span>';
+        };
+
+        window.deleteMatch = async (id) => {
+            if(!confirm("Bu o'yin va undagi barcha ovozlar butunlay o'chib ketadi. Rozimisiz?")) return;
+            await deleteDoc(doc(db, "matches", id));
+            window.showDeleteManagement();
+        };
+
+        window.deletePlayer = async (mid, pid) => {
+            if(!confirm("Futbolchini o'chirishni tasdiqlaysizmi?")) return;
+            await deleteDoc(doc(db, "matches", mid, "players", pid));
+            window.loadPlayersForDelete(mid);
+        };
+
+        // --- AD SYNC ---
+        onSnapshot(doc(db, "settings", "ads"), d => {
+            if(d.exists()) {
+                const ad = d.data();
+                document.getElementById('dynamic-ad').innerHTML = `
+                    <a href="${ad.link}" target="_blank" class="w-full h-full block">
+                        <img src="${ad.img}" class="w-full h-full object-cover">
+                    </a>`;
+            }
+        });
+
+        // --- CHAT SYSTEM ---
+        const renderChatInput = () => {
+            const f = document.getElementById('chat-footer');
+            f.innerHTML = state.user ? `
+                <div class="flex gap-2">
+                    <input id="chat-val" type="text" placeholder="Add to conversation..." class="flex-1 bg-white/5 border border-white/10 rounded-2xl px-5 py-3 text-sm focus:border-gold transition outline-none">
+                    <button onclick="window.sendChatMessage()" class="btn-gold px-4 rounded-2xl">➔</button>
+                </div>` : `<button onclick="window.openLogin()" class="w-full py-4 glass-ucl border-dashed border-white/10 text-[10px] uppercase tracking-widest text-gray-500 font-bold rounded-2xl">Join Conversation</button>`;
+        };
+
+        window.sendChatMessage = async () => {
+            const val = document.getElementById('chat-val').value;
+            if(!val.trim()) return;
+            await addDoc(collection(db, "ucl_chat"), {
+                text: val,
+                author: state.user.email.split('@')[0],
+                time: serverTimestamp()
+            });
+            document.getElementById('chat-val').value = '';
+        };
+
+        onSnapshot(query(collection(db, "ucl_chat"), orderBy("time", "asc")), snap => {
+            const box = document.getElementById('chat-messages');
+            document.getElementById('msg-count').innerText = `${snap.size} messages`;
+            box.innerHTML = snap.docs.map(d => {
+                const data = d.data();
+                return `
+                    <div class="animate__animated animate__fadeInUp">
+                        <span class="text-gold font-ucl text-[9px] uppercase tracking-tighter">@${data.author}</span>
+                        <p class="bg-white/5 p-3 rounded-2xl rounded-tl-none border border-white/5 mt-1 text-white/80">${data.text}</p>
+                    </div>`;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        });
+
+        // --- GLOBAL UI HELPERS ---
+        window.openLogin = () => {
+            const overlay = document.getElementById('modal-wrapper');
+            const target = document.getElementById('modal-target');
+            overlay.classList.remove('hidden');
+            target.innerHTML = `
+                <div class="text-center py-6">
+                    <h2 class="font-ucl text-2xl mb-8 tracking-widest text-white italic">UCL ACCESS HUB</h2>
+                    <input id="log-email" type="email" placeholder="Email Address" class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 mb-4 outline-none focus:border-gold transition">
+                    <input id="log-pass" type="password" placeholder="Secure Password" class="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 mb-8 outline-none focus:border-gold transition">
+                    <button onclick="window.processAuth('login')" class="w-full btn-gold py-4 rounded-2xl mb-4">Sign In</button>
+                    <button onclick="window.processAuth('signup')" class="text-[10px] text-gray-500 uppercase tracking-widest hover:text-white transition">Create Official Account</button>
+                </div>`;
+        };
+
+        window.processAuth = async (type) => {
+            const e = document.getElementById('log-email').value;
+            const p = document.getElementById('log-pass').value;
+            try {
+                type === 'login' ? await signInWithEmailAndPassword(auth, e, p) : await createUserWithEmailAndPassword(auth, e, p);
+                window.closeModal();
+            } catch (err) { alert(err.message); }
+        };
+
+        window.closeModal = () => document.getElementById('modal-wrapper').classList.add('hidden');
+
+    </script>
+</body>
+</html>
